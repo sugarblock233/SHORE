@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shore-dllm"
+version = "1.0.0"
+description = "SHORE: Parallel Decoding of Masked Diffusion LLMs under Spatial Uncertainty"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "torch>=2.5.0",
+    "transformers>=4.46.0",
+    "accelerate>=0.34.0",
+    "safetensors>=0.4.5",
+    "sentencepiece>=0.2.0",
+    "sympy>=1.12",
+]
+
+[tool.setuptools.packages.find]
+include = ["shore*"]
