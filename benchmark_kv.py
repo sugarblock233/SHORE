@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Latency & accuracy profiler for SHORE + Horizon-Guided Active-Band Dual-KV Caching (Section 5.4)."""
+"""Latency & accuracy profiler for SHORE + Horizon-Guided Active-Band Dual-KV Caching (Section 5.2 & Appendix G)."""
 
 from __future__ import annotations
 

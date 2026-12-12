@@ -173,6 +173,7 @@ def select_compatible_content_slots(
         sub_ji = a_canvas.index_select(0, cand_pos).index_select(1, cand_pos)
         attn_sub = 0.5 * (sub_ji + sub_ji.transpose(0, 1))
 
+    # Equation (6): Dual-axis uncertainty combining clipped entropy and off-slot spread
     H_clamped = H_c.clamp(0.0, 1.0)
     q_self = q_foot.gather(1, cand_pos.unsqueeze(1)).squeeze(1)
     pair_unc = torch.maximum(H_clamped, (1.0 - q_self).clamp(0.0, 1.0))
@@ -191,7 +192,7 @@ def select_compatible_content_slots(
     chosen_local_indices: List[int] = []
     bc_gt_kern_this_pass = False
 
-    # Equation (7): Greedy penalized slate construction
+    # Algorithm 1: Greedy penalized slate construction
     for _ in range(k_select):
         cur_scores = u_scores - cum_pair_pen
         available = ~chosen_mask
@@ -237,7 +238,7 @@ def select_compatible_content_slots(
             if bool(((bhatt_ij > local_kern + 1e-6) & rem_el).any().item()):
                 bc_gt_kern_this_pass = True
 
-        # Equation (6): Pairwise blur + attention coupling penalty
+        # Equation (7): Pairwise spatial + optional attention repulsion penalty
         c_local_blur = eff_beta * mut_unc * torch.maximum(local_kern, bhatt_ij)
         if attn_sub is not None and eff_gamma != 0.0:
             attn_col = (cfg.attn_scale_factor * attn_sub[:, best_m]).clamp(0.0, 1.0)

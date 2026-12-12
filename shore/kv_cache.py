@@ -1,4 +1,4 @@
-"""Horizon-Guided Active-Band Dual KV Caching for SHORE & SHORE-Fast (Section 5.4)."""
+"""Horizon-Guided Active-Band Dual KV Caching for SHORE & SHORE-Fast (Section 5.2 & Appendix G)."""
 
 from __future__ import annotations
 

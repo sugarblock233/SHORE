@@ -1,4 +1,4 @@
-"""Structural stop horizon `tilde{z}_j` for unaligned Base diffusion LLMs (Section 5.5)."""
+"""Structural stop horizon `tilde{z}_j` for unaligned Base diffusion LLMs (Section 5.2 & Appendix E.3)."""
 
 from __future__ import annotations
 

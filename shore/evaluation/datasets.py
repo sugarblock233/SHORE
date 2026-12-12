@@ -386,7 +386,7 @@ def build_base_fewshot_prompt(
     device: Optional[Union[str, torch.device]] = None,
     data_dir: Optional[Union[str, Path]] = None,
 ) -> PromptSpec:
-    """Build standard few-shot / code-completion prompt for unaligned Base checkpoints (Section 5.5)."""
+    """Build standard few-shot / code-completion prompt for unaligned Base checkpoints (Section 5.2 & Appendix E.3)."""
     family = model_family.strip().lower()
     if family not in ("llada", "dream"):
         raise ValueError(f"Unsupported model_family={model_family!r}")

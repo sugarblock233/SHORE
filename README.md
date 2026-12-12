@@ -35,6 +35,7 @@ SHORE/
 ├── evaluate.py            # Benchmark & ablation evaluation CLI
 ├── benchmark_kv.py        # CUDA latency & accuracy profiler for Dual-KV caching
 └── tests/
+    ├── test_release.py    # EvalPlus subset alignment & sandbox early-exit tests
     └── test_shore_core.py # Offline unit tests (invariants, DPI, Dual-KV, evaluators)
 ```
 
