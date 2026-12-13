@@ -7,6 +7,7 @@ import argparse
 import json
 import statistics
 import time
+from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 import torch
@@ -126,6 +127,10 @@ def main() -> None:
     task_norm, split_norm = normalize_task_and_split(args.task, default_split)
     L = int(args.canvas_len) if args.canvas_len is not None else get_default_canvas_len(task_norm, split_norm)
 
+    out_path = Path(args.output) if args.output else None
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+
     all_items = load_benchmark(task_norm, split_norm, data_dir=args.data_dir, limit=args.warmup + args.limit)
     warmup_items = all_items[: args.warmup]
     eval_items = all_items[args.warmup :] or all_items
@@ -185,9 +190,8 @@ def main() -> None:
 
     text_out = json.dumps(report, indent=2)
     print(text_out)
-    if args.output:
-        with open(args.output, "w", encoding="utf-8") as fh:
-            fh.write(text_out + "\n")
+    if out_path is not None:
+        out_path.write_text(text_out + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
