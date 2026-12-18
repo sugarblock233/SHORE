@@ -71,6 +71,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--canvas-len", type=int, default=None, help="Override canvas length L.")
     p.add_argument("--steps", type=int, default=64, help="Fixed forward pass budget B (NFE).")
     p.add_argument("--data-dir", type=str, default=None, help="Custom benchmark data directory.")
+    p.add_argument(
+        "--subset",
+        type=str,
+        default=None,
+        help="Fixed row subset: a name in data/subsets/ (e.g. math500_compl_400) or a JSON path. Applied before --limit.",
+    )
     p.add_argument("--limit", type=int, default=None, help="Evaluate at most N items.")
     p.add_argument("--shard-idx", type=int, default=0, help="0-based shard index.")
     p.add_argument("--num-shards", type=int, default=1, help="Total number of shards.")
@@ -97,6 +103,7 @@ def main() -> None:
         limit=args.limit,
         shard_idx=args.shard_idx,
         num_shards=args.num_shards,
+        subset=args.subset,
     )
 
     if args.mock:

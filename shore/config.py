@@ -23,7 +23,7 @@ class SHOREConfig:
     pad_min_offset_strict: int = 24
     pad_posterior_relaxed: float = 0.85
     pad_raw_z_relaxed: float = 0.50
-    pace_g_min: float = 0.50
+    pace_g_min: float = 0.5625
     pace_g_max: float = 1.25
     pace_kappa: float = 0.55
     pace_h_clip: float = 1.25

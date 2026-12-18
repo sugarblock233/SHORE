@@ -8,6 +8,7 @@ from .datasets import (
     build_prompt,
     get_default_canvas_len,
     load_benchmark,
+    load_subset_indices,
     normalize_task_and_split,
     truncate_base_fewshot,
 )
@@ -46,6 +47,7 @@ __all__ = [
     "extract_mbpp_code",
     "get_default_canvas_len",
     "load_benchmark",
+    "load_subset_indices",
     "normalize_task_and_split",
     "truncate_base_fewshot",
 ]

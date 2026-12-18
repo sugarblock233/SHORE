@@ -31,6 +31,7 @@ SHORE/
 │   ├── kv_cache.py        # Prefix-KV & Horizon Active-Band Dual-KV engines
 │   └── evaluation/        # Offline JSONL loaders, prompt builders & AST/sandbox evaluators
 ├── data/                  # Materialized GSM8K, MATH-500, MBPP(+), HumanEval(+), MGSM-zh, CMATH
+│   └── subsets/           # Fixed pilot and non-pilot row indices + regeneration script
 ├── generate.py            # Single-prompt generation CLI
 ├── evaluate.py            # Benchmark & ablation evaluation CLI
 ├── benchmark_kv.py        # CUDA latency & accuracy profiler for Dual-KV caching
@@ -148,6 +149,19 @@ Pass any variant key in `shore/config.py` to `--variant`:
 - **`2^3` `{H, O, R}` lattice**: `lat_000`, `lat_100`, `lat_010`, `lat_001`, `lat_110`, `lat_101`, `lat_011`, `lat_111`
 - **Repulsion sub-terms**: `sub_stutter_only`, `sub_attn_only`, `sub_kernel_only`, `sub_bc_only`, `sub_no_bc`
 - **Horizon & scale sensitivity**: `hard_map`, `naive_horizon`, `no_revision`, `scale_w1` .. `scale_w6`
+
+The paper selected its frozen constants on a fixed pilot slice and runs ablations on non-pilot rows. Main results use the full benchmarks. The four index lists and the script that regenerates them are in [`data/subsets/`](data/README.md#fixed-evaluation-subsets-datasubsets). Use `--subset` to evaluate the same rows:
+
+```bash
+# Repulsion sub-terms on MATH-400 (Table 3), here the aligned-footprint-only arm
+python evaluate.py --model llada --task math500 --canvas-len 512 --steps 64 --variant sub_bc_only --subset math500_compl_400
+
+# Non-pilot GSM8K ablation rows (N=330)
+python evaluate.py --model dream --task gsm8k --canvas-len 256 --steps 64 --variant shore_fast --subset gsm8k_ablat_compl_330
+
+# Check that the committed lists match the selection rules
+python data/subsets/make_subsets.py
+```
 
 ### Unaligned Base Checkpoints (`LLaDA-8B-Base` & `Dream-v0-Base-7B`)
 

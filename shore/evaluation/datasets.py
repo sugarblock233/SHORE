@@ -142,6 +142,24 @@ def resolve_benchmark_path(
     return path
 
 
+def load_subset_indices(
+    subset: Union[str, Path],
+    *,
+    data_dir: Optional[Union[str, Path]] = None,
+) -> List[int]:
+    """Read a fixed subset (list of 0-based row indices) by name or by JSON path."""
+    path = Path(subset)
+    if not path.is_file():
+        root = Path(data_dir) if data_dir is not None else DATA_DIR
+        path = root / "subsets" / f"{subset}.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"Subset not found: {subset}")
+    indices = [int(i) for i in json.loads(path.read_text(encoding="utf-8"))]
+    if len(set(indices)) != len(indices):
+        raise ValueError(f"Duplicate indices in subset {path}")
+    return indices
+
+
 def load_benchmark(
     task: str,
     split: str = "test",
@@ -150,8 +168,13 @@ def load_benchmark(
     limit: Optional[int] = None,
     shard_idx: int = 0,
     num_shards: int = 1,
+    subset: Optional[Union[str, Path]] = None,
 ) -> List[Dict[str, Any]]:
-    """Load materialized JSONL benchmark items with deterministic optional `limit` and sharding."""
+    """Load materialized JSONL benchmark items with deterministic optional `limit` and sharding.
+
+    `subset` keeps only the listed 0-based row indices, in file order, before limiting or
+    sharding. Pass a name from `data/subsets/` (e.g. `math500_compl_400`) or a JSON file path.
+    """
     if num_shards < 1:
         raise ValueError(f"num_shards must be >= 1, got {num_shards}")
     if not (0 <= shard_idx < num_shards):
@@ -191,6 +214,15 @@ def load_benchmark(
             rows.append(dict(item, split="plus", test_plus=extra["test_plus"]))
         if not rows:
             raise ValueError(f"No matching EvalPlus tasks in {path}")
+
+    if subset is not None:
+        if t in ("mbpp", "humaneval") and s == "plus":
+            raise ValueError("subset is not supported for EvalPlus splits")
+        keep = set(load_subset_indices(subset, data_dir=data_dir))
+        missing = keep - {int(r["benchmark_index"]) for r in rows}
+        if missing:
+            raise ValueError(f"subset has {len(missing)} indices outside {path.name}")
+        rows = [r for r in rows if int(r["benchmark_index"]) in keep]
 
     if limit is not None:
         if limit < 0:
